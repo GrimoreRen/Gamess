@@ -71,7 +71,7 @@ const CONFIG = {
 
     // Musuh: Spider-Man 2099 (muncul di skor tertentu, menyerang beberapa detik lalu melompat pergi)
     boss2099Score: 1000,        // skor (meter) saat dia muncul
-    boss2099Repeat: 0,          // 0 = hanya sekali; angka lain = muncul lagi tiap kelipatan skor ini (mis. 1500)
+    boss2099Repeat: 1000,       // muncul lagi tiap kelipatan skor ini (1000 = di skor 1000, 2000, 3000, ...). 0 = hanya sekali
     boss2099Scale: 2,           // pembesaran sprite (sel asli 113x103 px)
     boss2099PantTime: 2.4,      // lama terengah-engah setelah mendarat, sebelum mulai menyerang (detik)
     boss2099AttackTime: 8.0,    // (tidak dipakai lagi: boss bertahan sampai darahnya habis)
@@ -1773,7 +1773,14 @@ function removeBoss2099() {
     boss2099 = null;
     bossFight = false;
     moveKeys.left = false; moveKeys.right = false;
-    boss2099NextScore = CONFIG.boss2099Repeat > 0 ? Math.max(score, boss2099NextScore) + CONFIG.boss2099Repeat : Infinity;
+    // Pemicu berikutnya tepat di kelipatan Repeat (bukan dihitung dari skor saat boss kalah), lewati yang sudah terlewat
+    if (CONFIG.boss2099Repeat > 0) {
+        let nx = boss2099NextScore + CONFIG.boss2099Repeat;
+        while (nx <= score) nx += CONFIG.boss2099Repeat;
+        boss2099NextScore = nx;
+    } else {
+        boss2099NextScore = Infinity;
+    }
     distSinceSpawn = -speed * 1.2;       // beri jeda sebelum rintangan berikutnya
 }
 
